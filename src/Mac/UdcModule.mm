@@ -138,7 +138,7 @@ static int createWindow(lua_State* L) {
     lua_pop(L, 1);
     lua_State* thread = L;
 
-    dispatch_async(dispatch_get_main_queue(), ^{
+    dispatch_async(dispatch_get_main_queue(), ^{ @autoreleasepool {
         ILuauHost* host = gui->getHost();
         Luwow::Engine::StateLock lock(host);
         lua_State* main = host->getMainState();
@@ -170,7 +170,7 @@ static int createWindow(lua_State* L) {
         }
 
         lua_unref(main, threadRef);
-    });
+    }});
     return lua_yield(L, 0);
 }
 

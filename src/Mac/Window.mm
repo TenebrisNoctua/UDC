@@ -374,14 +374,23 @@ void Window::destroy() {
 }
 
 void Window::dispatch(void (^work)()) {
-    if ([NSThread isMainThread]) work();
-    else dispatch_async(dispatch_get_main_queue(), work);
+    void (^pooled)() = ^{
+        @autoreleasepool {
+            work();
+        }
+    };
+    if ([NSThread isMainThread]) pooled();
+    else dispatch_async(dispatch_get_main_queue(), pooled);
 }
 
 // Queued even on the main thread, behind the work other threads queued before
 void Window::dispose() {
     Window* window = this;
-    dispatch_async(dispatch_get_main_queue(), ^{ delete window; });
+    dispatch_async(dispatch_get_main_queue(), ^{
+        @autoreleasepool {
+            delete window;
+        }
+    });
 }
 
 void Window::hide() {
