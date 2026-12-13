@@ -3,14 +3,14 @@
 #include "ObjectUserdata.h"
 #include "ControlObject.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // Where a stroke's line goes along the parent's edge
     enum class StrokePosition { Outer, Center, Inner };
     extern const char* const StrokePositionNames[];
 
     // Outlines its parent, a line of Thickness pixels along the parent's frame,
     // outside it by default, following its rounded corners.
-    class Stroke : public ControlObject, public Luwow::Objects::ObjectUserdata<Stroke> {
+    class Stroke : public ControlObject, public Noctua::Objects::ObjectUserdata<Stroke> {
     public:
         static constexpr const char* Name = "Stroke";
         // Scripts don't see it as a ControlObject since it isn't drawn
@@ -32,4 +32,4 @@ namespace Luwow::Udc {
         // Luau
         void readDescriptor(lua_State* L) override;
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

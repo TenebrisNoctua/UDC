@@ -9,7 +9,7 @@
 #include <utility>
 #include <windows.h>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     class ControlView;
 
     // A window's surface for drawn controls. Keeps the fonts controls use for the window's lifetime.
@@ -83,4 +83,4 @@ namespace Luwow::Udc {
     // UTF-8 and UTF-16 conversions for the wide Win32 APIs
     std::wstring toWide(const std::string& text);
     std::string toUtf8(const std::wstring& text);
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

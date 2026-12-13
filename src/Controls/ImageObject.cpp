@@ -9,11 +9,11 @@
 #include <cmath>
 #include <cstring>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     static const char* const scaleTypeNames[] = { "Stretch", "Fit", "Crop", "Slice", "Tile", nullptr };
 
     // The registry's weak table of the buffers pixels were last read as, by their serial
-    static const char* const pixelBuffersKey = "Luwow.Udc.PixelBuffers";
+    static const char* const pixelBuffersKey = "Noctua.Udc.PixelBuffers";
     static std::atomic<uint64_t> nextPixelSerial{ 1 };
 
     static void pushPixelBuffers(lua_State* L) {
@@ -237,7 +237,7 @@ namespace Luwow::Udc {
             lua_pop(L, 1);
         }
         if (field(L, "SliceCenter")) {
-            sliceCenter = Luwow::Rects::checkRect(L, -1);
+            sliceCenter = Noctua::Rects::checkRect(L, -1);
             lua_pop(L, 1);
         }
         if (field(L, "SliceScale")) {
@@ -314,12 +314,12 @@ namespace Luwow::Udc {
     }
 
     int ImageObject::Luau::getSliceCenter(lua_State* L, ImageObject& object) {
-        Luwow::Rects::pushRect(L, object.sliceCenter);
+        Noctua::Rects::pushRect(L, object.sliceCenter);
         return 1;
     }
 
     int ImageObject::Luau::setSliceCenter(lua_State* L, ImageObject& object) {
-        object.sliceCenter = Luwow::Rects::checkRect(L, 3);
+        object.sliceCenter = Noctua::Rects::checkRect(L, 3);
         object.invalidate();
         return 0;
     }
@@ -336,13 +336,13 @@ namespace Luwow::Udc {
     }
 
     int ImageObject::Luau::getTileSize(lua_State* L, ImageObject& object) {
-        Luwow::UDims::pushUDim2(L, object.tileSize);
+        Noctua::UDims::pushUDim2(L, object.tileSize);
         return 1;
     }
 
     int ImageObject::Luau::setTileSize(lua_State* L, ImageObject& object) {
-        object.tileSize = Luwow::UDims::checkUDim2Like(L, 3);
+        object.tileSize = Noctua::UDims::checkUDim2Like(L, 3);
         object.invalidate();
         return 0;
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

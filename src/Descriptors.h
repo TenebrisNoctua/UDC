@@ -8,7 +8,7 @@ namespace Luwow::Engine {
 class ILuauHost;
 }
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
 
 struct WindowDescriptor {
     std::string Name = "";
@@ -39,4 +39,4 @@ int getParentIndex(lua_State* L);
 // Methods for getting the descriptors from their respective Luau tables.
 WindowDescriptor getWindowDescriptor(lua_State* L);
 
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

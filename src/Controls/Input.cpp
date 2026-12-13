@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     bool InputCapabilities::has(PointerKind kind) const {
         switch (kind) {
             case PointerKind::Mouse: return mouse;
@@ -45,4 +45,4 @@ namespace Luwow::Udc {
         }
         return "Mouse";
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

@@ -8,7 +8,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     static NSColor* toColor(uint32_t color) {
         return [NSColor colorWithSRGBRed:((color >> 16) & 0xFF) / 255.0
                                    green:((color >> 8) & 0xFF) / 255.0
@@ -291,4 +291,4 @@ namespace Luwow::Udc {
     void CocoaCanvas::popClip() {
         [NSGraphicsContext restoreGraphicsState];
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

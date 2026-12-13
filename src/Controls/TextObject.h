@@ -4,7 +4,7 @@
 
 #include <vector>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // Text is UTF-8. These give the first byte of the next and of the previous character, stopping at the
     // ends of the text.
     size_t nextCharacter(const std::string& text, size_t index);
@@ -105,4 +105,4 @@ namespace Luwow::Udc {
             static int setTextWrapped(lua_State* L, TextObject& object);
         };
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

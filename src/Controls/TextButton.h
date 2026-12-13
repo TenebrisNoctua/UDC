@@ -3,9 +3,9 @@
 #include "ObjectUserdata.h"
 #include "TextObject.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // A button drawn with text, firing OnActivated when released over it
-    class TextButton : public TextObject, public Luwow::Objects::ObjectUserdata<TextButton> {
+    class TextButton : public TextObject, public Noctua::Objects::ObjectUserdata<TextButton> {
     public:
         static constexpr const char* Name = "TextButton";
         using Super = TextObject;
@@ -26,4 +26,4 @@ namespace Luwow::Udc {
         // Luau
         void readDescriptor(lua_State* L) override;
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

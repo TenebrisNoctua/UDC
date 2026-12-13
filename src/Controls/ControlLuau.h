@@ -12,12 +12,12 @@
 #include "lualib.h"
 
 // Utility for Luau members and descriptors.
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     class ControlObject;
 }
 
-namespace Luwow::Udc::ControlLuau {
-    using UDim2 = Luwow::UDims::UDim2;
+namespace Noctua::Udc::ControlLuau {
+    using UDim2 = Noctua::UDims::UDim2;
 
     // Values
 

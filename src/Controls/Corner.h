@@ -3,9 +3,9 @@
 #include "ObjectUserdata.h"
 #include "ControlObject.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // Rounds its parent's corners.
-    class Corner : public ControlObject, public Luwow::Objects::ObjectUserdata<Corner> {
+    class Corner : public ControlObject, public Noctua::Objects::ObjectUserdata<Corner> {
     public:
         static constexpr const char* Name = "Corner";
         // Scripts don't see it as a ControlObject since it isn't drawn
@@ -29,4 +29,4 @@ namespace Luwow::Udc {
         // Luau
         void readDescriptor(lua_State* L) override;
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

@@ -1,7 +1,7 @@
 #include "View.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     void View::RegisterClass(lua_State* L) {
         RegisterGuiObject<View>(L, {}, ControlObject::properties<View>());
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

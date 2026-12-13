@@ -6,7 +6,7 @@
 
 #include <cstdlib>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     TextInput::TextInput() : TextObject(ControlKind::TextInput) {
         backgroundColor = 0xFFFFFF;
         borderColor = 0x7A7A7A;
@@ -486,4 +486,4 @@ namespace Luwow::Udc {
             { "TextInputType", Bind<getTextInputType>, Bind<setTextInputType> },
         }));
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

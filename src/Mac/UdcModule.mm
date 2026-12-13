@@ -35,7 +35,7 @@ static bool quitRequested = false;
 // NSApp only keeps a weak reference to its delegate
 static LuwowUdcApplicationDelegate* applicationDelegate = nil;
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
 using ILuauModule = Luwow::Engine::ILuauModule;
 using ILuauHost = Luwow::Engine::ILuauHost;
 
@@ -62,10 +62,13 @@ ILuauModule* UdcModule::initialize(ILuauHost* host) {
     UdcModule* udc = new UdcModule();
     udc->setHost(host);
     registerHandles(host->getMainState(), host);
-    setAttachingModule(udc, host);
     return udc;
 }
 
+// If the windows aren't deleted yet, then delete them here as a fallback.
+UdcModule::~UdcModule() {
+    CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0, false);
+}
 
 // Once the windows are closed the program ends.
 void UdcModule::run() {
@@ -103,14 +106,6 @@ void UdcModule::setHost(ILuauHost* host) {
 IWindow* UdcModule::createWindow(const WindowDescriptor& descriptor) {
     createdWindow = true;
     return new Window(descriptor, host);
-}
-
-// Not counted among the open windows, the other library's event loop is the one waiting for it
-IWindow* UdcModule::attachWindow(void* nativeHandle) {
-    if (![NSThread isMainThread]) throw std::runtime_error("windows are attached on the main thread");
-    id window = (__bridge id)nativeHandle;
-    if (![window isKindOfClass:[NSWindow class]]) throw std::runtime_error("the native handle isn't an NSWindow");
-    return new Window(nativeHandle);
 }
 
 // Creates the window on the main thread
@@ -179,13 +174,6 @@ static int createWindow(lua_State* L) {
     return lua_yield(L, 0);
 }
 
-// udc.attach(window)
-static int attach(lua_State* L) {
-    getMainThreadInstance(L);
-    if (!attachedWindow(L, 1, true)) luaL_typeerror(L, 1, "Window of another library, such as gui's");
-    return 1;
-}
-
 // udc.loadFont(path)
 static int loadFont(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
@@ -198,7 +186,7 @@ const char* UdcModule::getModuleName() const {
 }
 
 const char* UdcModule::getModuleAlias() const {
-    return "Luwow";
+    return "Noctua";
 }
 
 // udc.beep(kind)
@@ -213,7 +201,6 @@ static int beep(lua_State* L) {
 
 static LuauExport exports[] = {
     { "createWindow", createWindow },
-    { "attach", attach },
     { "createView", Udc::createView },
     { "createScrollView", Udc::createScrollView },
     { "createTextLabel", Udc::createTextLabel },
@@ -235,6 +222,6 @@ const LuauExport* UdcModule::getExports() const {
     return exports;
 }
 
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc
 
-LUWOW_REGISTER_MODULE(Luwow::Udc::UdcModule)
+LUWOW_REGISTER_MODULE(Noctua::Udc::UdcModule)

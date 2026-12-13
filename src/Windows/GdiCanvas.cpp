@@ -15,7 +15,7 @@ namespace Gdiplus {
 #include <gdiplus.h>
 #include <shlwapi.h>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
 
     // GDI colors are 0x00BBGGRR, and have no alpha
     static COLORREF toColorRef(uint32_t color) {
@@ -545,4 +545,4 @@ namespace Luwow::Udc {
     void GdiCanvas::popClip() {
         RestoreDC(dc, -1);
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

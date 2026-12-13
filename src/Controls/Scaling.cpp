@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // Scaler
 
     int Scaler::toDevice(int value) const {
@@ -99,4 +99,4 @@ namespace Luwow::Udc {
     void ScaledCanvas::drawImage(const ICanvasImage& image, const Rect& destination, const Rect& source, uint32_t tint, float rotation) {
         device.drawImage(image, scaler.toDevice(destination), source, tint, rotation);
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

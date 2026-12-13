@@ -1,6 +1,6 @@
 #include "Input.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // A tablet can be plugged in at any time and macOS doesn't list one, so pens are always allowed
     const InputCapabilities& inputCapabilities() {
         static const InputCapabilities capabilities{ true, false, true };
@@ -8,7 +8,7 @@ namespace Luwow::Udc {
     }
 }
 
-namespace Luwow::Udc::MacInput {
+namespace Noctua::Udc::MacInput {
     PointerKind classifyPointer(NSEvent* event) {
         return [event subtype] == NSEventSubtypeTabletPoint ? PointerKind::Pen : PointerKind::Mouse;
     }
@@ -23,4 +23,4 @@ namespace Luwow::Udc::MacInput {
         input.modifiers.control = ([event modifierFlags] & NSEventModifierFlagCommand) != 0;
         return input;
     }
-} // namespace Luwow::Udc::MacInput
+} // namespace Noctua::Udc::MacInput

@@ -7,9 +7,9 @@
 #include <string>
 #include <vector>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // A rectangle in window pixels
-    using Rect = Luwow::Rects::Rect;
+    using Rect = Noctua::Rects::Rect;
 
     struct Font {
         std::string family;
@@ -170,4 +170,4 @@ namespace Luwow::Udc {
         // An image of the pixels, which are already checked to fill their size
         virtual std::shared_ptr<ICanvasImage> createImage(const PixelData& pixels) = 0;
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

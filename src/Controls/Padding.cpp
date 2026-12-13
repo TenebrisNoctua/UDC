@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     static int toPixels(float value) {
         return static_cast<int>(std::lround(value));
     }
@@ -32,7 +32,7 @@ namespace Luwow::Udc {
         };
         for (const auto& [name, side] : sides) {
             if (!ControlLuau::field(L, name)) continue;
-            *side = Luwow::UDims::checkUDimLike(L, -1);
+            *side = Noctua::UDims::checkUDimLike(L, -1);
             lua_pop(L, 1);
         }
     }
@@ -40,11 +40,11 @@ namespace Luwow::Udc {
     // Each side is a UDim, or a number of pixels
 #define PADDING_SIDE(Property, member)                                  \
     static int get##Property(lua_State* L, Padding& object) {           \
-        Luwow::UDims::pushUDim(L, object.member);                       \
+        Noctua::UDims::pushUDim(L, object.member);                       \
         return 1;                                                       \
     }                                                                   \
     static int set##Property(lua_State* L, Padding& object) {           \
-        object.member = Luwow::UDims::checkUDimLike(L, 3);              \
+        object.member = Noctua::UDims::checkUDimLike(L, 3);              \
         object.invalidate();                                            \
         return 0;                                                       \
     }
@@ -64,4 +64,4 @@ namespace Luwow::Udc {
             { "PaddingRight", Bind<getPaddingRight>, Bind<setPaddingRight> },
         });
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

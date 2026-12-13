@@ -2,7 +2,7 @@
 
 #include "Controls/Canvas.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     class ControlView;
 
     // A window's surface for drawn controls, backed by its flipped content view
@@ -43,4 +43,4 @@ namespace Luwow::Udc {
         void popClip() override;
         void drawImage(const ICanvasImage& image, const Rect& destination, const Rect& source, uint32_t tint, float rotation) override;
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

@@ -4,7 +4,7 @@
 
 #include <string>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // A file of the package being run, by its path in the package. False when nothing is run from a package
     // or it has no such file, and the path is then one on disk.
     inline bool readPackageFile(Luwow::Engine::ILuauHost* host, const std::string& path, std::string& bytes) {
@@ -16,4 +16,4 @@ namespace Luwow::Udc {
         bytes = std::move(read.data);
         return true;
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

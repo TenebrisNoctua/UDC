@@ -6,7 +6,7 @@ repository.
 
 ## Project Overview
 
-This project contains the sources for Luwow's UDC library, required as `@Luwow/udc`.
+This project contains the sources for Luwow's UDC library, required as `@Noctua/udc`.
 
 The included scripts in the scripts folder demonstrate the basic functionality of the library.
 
@@ -32,9 +32,9 @@ The controls are painted by the library itself, so they look and behave the same
 ### Creating a simple window with a button and input
 
 ```luau
-local udc = require("@Luwow/udc")
-local Color = require("@Luwow/color")
-local UDim2 = require("@Luwow/udim2")
+local udc = require("@Noctua/udc")
+local Color = require("@Noctua/color")
+local UDim2 = require("@Noctua/udim2")
 
 local window = udc.createWindow({ Title = "Hello", Size = vector.create(400, 300) })
 
@@ -56,7 +56,7 @@ window:Show()
 
 ### Creating a popup
 
-Popups are windows too. One with an `Owner` stays above that window, and a `Modal` one turns the owner's input off while it's shown. `PreventClose` leaves the close button to `OnCloseRequested`, so a script can ask before closing, and `OnClosed` fires once a window is closed, by the user or by `Close`.
+Popups are windows too. One with an `Owner` stays above that window, and a `Modal` one turns the owner's input off while it's shown. `PreventClose` leaves the close button to `OnCloseRequested`, so a script can ask before closing, and `OnClose` fires once a shown window is hidden, by the user or by `Hide`. A hidden window can be shown again.
 
 ```luau
 local dialog = udc.createWindow({
@@ -67,7 +67,7 @@ local dialog = udc.createWindow({
     Owner = window,
     Modal = true,
     Centered = true,
-    OnClosed = function()
+    OnClose = function()
         print("dialog closed")
     end,
 })
@@ -100,7 +100,7 @@ Controls are drawn through the virtual `ICanvas` interface, and the platforms im
 BaseObject                 ClassName, Name, Destroyed, IsA(), Destroy(), from the baseobject library
 └─ BaseGuiObject           Parent, FetchChildren(), BindToPropertyChanged()
    ├─ Window               Title, Owner, Modal, Enabled, TopMost, PreventClose, ClientSize, Visible, Show(),
-   │                       Hide(), Close(), Focus(), Center(), SetClipboardText(), OnCloseRequested, OnClosed,
+   │                       Hide(), Focus(), Center(), SetClipboardText(), OnCloseRequested, OnClose,
    │                       OnFocused
    ├─ ListLayout
    ├─ Corner
@@ -134,9 +134,9 @@ The value types are their own libraries, usable from Luau and C++ (see their REA
 
 | Type | Library | Used for |
 |---|---|---|
-| `Color` | `@Luwow/color` | Every color property, drawn blended by its alpha |
-| `Rect` | `@Luwow/rect` | `AbsoluteFrame`, and the C++ `Rect` controls are laid out and painted with |
-| `UDim`, `UDim2` | `@Luwow/udim`, `@Luwow/udim2` | `Position`, `Size`, `MinSize`, `MaxSize`, `ListLayout.Padding` |
+| `Color` | `@Noctua/color` | Every color property, drawn blended by its alpha |
+| `Rect` | `@Noctua/rect` | `AbsoluteFrame`, and the C++ `Rect` controls are laid out and painted with |
+| `UDim`, `UDim2` | `@Noctua/udim`, `@Noctua/udim2` | `Position`, `Size`, `MinSize`, `MaxSize`, `ListLayout.Padding` |
 | `vector` | Luau's built in `vector.create(x, y)` | Pixels: `AnchorPoint`, `Absolute*`, `ScrollPosition`, native positions and sizes |
 
 UDC registers these types itself, so values read from controls work even when a script doesn't require their library. A color property set to `nil` (or `false` in a descriptor) draws nothing.
@@ -277,22 +277,5 @@ Every gui object has a `Parent` and `FetchChildren()`. The controls at the top o
 
 ### Destroying
 
-`window:Destroy()` destroys every control in the window, then closes it. `control:Destroy()` comes from BaseObject and the control's children are destroyed first, each destroying its own children, so the whole subtree goes in one chain. Their handlers are released, and every handle to them reports `Destroyed` and errors when used. A handler may destroy its own control, the control is released once the click is over, and the garbage collector frees it once scripts don't hold it either.
+`window:Destroy()` hides the window, then destroys every control in it and the window itself, without firing `OnClose`. A window hidden without `Destroy`, by `Hide` or its close button, keeps its controls until the engine closes, which releases it. `control:Destroy()` comes from BaseObject and the control's children are destroyed first, each destroying its own children, so the whole subtree goes in one chain. Their handlers are released, and every handle to them reports `Destroyed` and errors when used. A handler may destroy its own control, the control is released once the click is over, and the garbage collector frees it once scripts don't hold it either.
 
-## With the GUI library
-
-The [GUI](https://github.com/Luwow-Project/GUI) library makes native windows, buttons, menu bars and menu items, and UDC's controls can go in its windows beside them. Given a GUI window as their `Parent`, drawn controls are drawn into it:
-
-```luau
-local gui = require("@Luwow/gui")
-local udc = require("@Luwow/udc")
-local UDim2 = require("@Luwow/udim2")
-
-local window = gui.createWindow({ Type = "Window", Title = "Mixed", Width = 400, Height = 300 })
-gui.createButton({ Type = "Button", Caption = "Native", Left = 16, Top = 16, Width = 100, Height = 30, OnPressed = function() end }, window)
-
-local label = udc.createTextLabel({ Parent = window, Text = "Drawn", Position = UDim2.fromOffset(16, 60), Size = UDim2.fromOffset(200, 30) })
-print(label.Parent == udc.attach(window)) -- true
-```
-
-Using `udc.attach(window)`, the UDC library controls can be drawn into a window from the GUI library.

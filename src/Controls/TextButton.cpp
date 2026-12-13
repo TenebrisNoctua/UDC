@@ -1,7 +1,7 @@
 #include "TextButton.h"
 #include "ControlView.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     TextButton::TextButton() : TextObject(ControlKind::TextButton) {
         backgroundColor = 0xE1E1E1;
         borderColor = 0xADADAD;
@@ -68,4 +68,4 @@ namespace Luwow::Udc {
             { "PressedColor", Bind<getPressedColor>, Bind<setPressedColor> },
         }));
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

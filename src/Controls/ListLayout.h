@@ -3,7 +3,7 @@
 #include "ObjectUserdata.h"
 #include "ControlObject.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     enum class FillDirection { Vertical, Horizontal };
     enum class HorizontalAlignment { Left, Center, Right };
     enum class VerticalAlignment { Top, Center, Bottom };
@@ -11,7 +11,7 @@ namespace Luwow::Udc {
     enum class FlexAlignment { None, Fill, SpaceAround, SpaceBetween, SpaceEvenly };
 
     // Arranges its parent's other children in a row or column
-    class ListLayout : public ControlObject, public Luwow::Objects::ObjectUserdata<ListLayout> {
+    class ListLayout : public ControlObject, public Noctua::Objects::ObjectUserdata<ListLayout> {
     public:
         static constexpr const char* Name = "ListLayout";
         // Scripts don't see it as a ControlObject since it isn't drawn
@@ -46,4 +46,4 @@ namespace Luwow::Udc {
         // Luau
         void readDescriptor(lua_State* L) override;
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

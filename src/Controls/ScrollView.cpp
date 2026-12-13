@@ -3,7 +3,7 @@
 
 #include <algorithm>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     static constexpr int MinimumThumb = 20;
 
     // The children's furthest edges, ignoring the scroll position
@@ -256,4 +256,4 @@ namespace Luwow::Udc {
             { "ScrollBarThickness", Bind<getScrollBarThickness>, Bind<setScrollBarThickness> },
         }));
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

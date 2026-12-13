@@ -2,7 +2,7 @@
 
 #include "ControlView.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // Registers every control class, and makes the udc.create*
     // functions. Each class's own members and descriptor fields live in its own files.
 
@@ -28,4 +28,4 @@ namespace Luwow::Udc {
     int createStroke(lua_State* L);
     int createImageButton(lua_State* L);
     int createGradient(lua_State* L);
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

@@ -2,7 +2,7 @@
 
 #include <windowsx.h>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // A mouse is assumed when Windows reports none, so the window can still be clicked through remote
     // desktop and similar
     const InputCapabilities& inputCapabilities() {
@@ -19,7 +19,7 @@ namespace Luwow::Udc {
     }
 }
 
-namespace Luwow::Udc::WindowsInput {
+namespace Noctua::Udc::WindowsInput {
     // MI_WP_SIGNATURE in the top 24 bits marks touch and pen input, bit 7 tells touch from pen
     static constexpr LPARAM SignatureMask = 0xFFFFFF00;
     static constexpr LPARAM Signature = 0xFF515700;
@@ -40,4 +40,4 @@ namespace Luwow::Udc::WindowsInput {
         input.modifiers = KeyModifiers{ (wParam & MK_SHIFT) != 0, (wParam & MK_CONTROL) != 0 };
         return input;
     }
-} // namespace Luwow::Udc::WindowsInput
+} // namespace Noctua::Udc::WindowsInput

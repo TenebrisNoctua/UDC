@@ -3,9 +3,9 @@
 #include "ObjectUserdata.h"
 #include "ControlObject.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // Insets its parent's content
-    class Padding : public ControlObject, public Luwow::Objects::ObjectUserdata<Padding> {
+    class Padding : public ControlObject, public Noctua::Objects::ObjectUserdata<Padding> {
     public:
         static constexpr const char* Name = "Padding";
         // Scripts don't see it as a ControlObject since it isn't drawn
@@ -32,4 +32,4 @@ namespace Luwow::Udc {
         // Luau
         void readDescriptor(lua_State* L) override;
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

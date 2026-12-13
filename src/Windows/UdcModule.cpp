@@ -15,7 +15,7 @@
 #include <string>
 #include <windows.h>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
 using ILuauModule = Luwow::Engine::ILuauModule;
 using ILuauHost = Luwow::Engine::ILuauHost;
 
@@ -43,16 +43,22 @@ ILuauModule* UdcModule::initialize(ILuauHost* host) {
     UdcModule* udc = new UdcModule();
     udc->setHost(host);
     registerHandles(host->getMainState(), host);
-    setAttachingModule(udc, host);
     return udc;
 }
 
-// Windows not destroyed yet, the message loop ends with the last one
-static int openWindows = 0;
-
 // The main thread's hidden window, which other threads post their requests to
 static HWND dispatcherWindow = NULL;
+// Work other threads post to it
+constexpr UINT WM_LUWOW_CALL = WM_APP + 0x4D;
 static LRESULT CALLBACK DispatcherProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
+
+// The engine deletes the module after it closed the state, whose windows were deleted through the main thread.
+// When the message loop didn't run their deletion, such as when the script failed or as the loop ended, it runs
+// now. Their handlers were let go of with the state, so no Luau runs.
+UdcModule::~UdcModule() {
+    MSG msg;
+    while (dispatcherWindow && PeekMessage(&msg, dispatcherWindow, WM_LUWOW_CALL, WM_LUWOW_CALL, PM_REMOVE)) DispatchMessage(&msg);
+}
 
 static Window* GetWindow(HWND hWnd) {
     return (Window*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
@@ -66,7 +72,7 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
     }
 
     switch (message) {
-        // The window decides whether it closes
+        // The window decides whether it's hidden
         case WM_CLOSE:
         {
             if (Window* gui = GetWindow(hWnd)) {
@@ -77,13 +83,11 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
         }
         case WM_DESTROY:
         {
-            // If all windows opened are closed
             Window* gui = GetWindow(hWnd);
             if (!gui) {
                 throw std::runtime_error("Window not found");
             }
             gui->destroyed();
-            --openWindows;
             break;
         }
     }
@@ -108,7 +112,7 @@ static bool otherWindowsOpen() {
 void UdcModule::run() {
     if (!createdWindow) return; // Without a window there's nothing to wait for, and the loop would never end
     MSG msg = {};
-    while (openWindows > 0 || otherWindowsOpen()) {
+    while (Window::anyOpen() || otherWindowsOpen()) {
         BOOL result = GetMessage(&msg, NULL, 0, 0);
         if (result == -1) break;
         if (result == 0) continue;
@@ -158,17 +162,7 @@ void UdcModule::setHost(ILuauHost* host) {
 
 IWindow* UdcModule::createWindow(const WindowDescriptor& descriptor) {
     createdWindow = true;
-    ++openWindows;
     return new Window(descriptor, host);
-}
-
-// Not counted among the open windows: the other library's message loop is the one waiting for it
-IWindow* UdcModule::attachWindow(void* nativeHandle) {
-    HWND hWnd = static_cast<HWND>(nativeHandle);
-    if (!IsWindow(hWnd)) throw std::runtime_error("the native window no longer exists");
-    // A window's messages are handled on the thread that made it, so its subclass is installed there
-    if (GetWindowThreadProcessId(hWnd, NULL) != GetCurrentThreadId()) throw std::runtime_error("the native window belongs to another thread");
-    return new Window(hWnd);
 }
 
 // Creates the window on the main thread, the one its messages are handled on
@@ -231,7 +225,18 @@ static void createRequestedWindow(WindowRequest* request) {
     lua_unref(L, request->threadRef);
 }
 
+void postToMainThread(std::function<void()> work) {
+    auto* posted = new std::function<void()>(std::move(work));
+    if (!dispatcherWindow || !PostMessage(dispatcherWindow, WM_LUWOW_CALL, 0, reinterpret_cast<LPARAM>(posted))) delete posted;
+}
+
 static LRESULT CALLBACK DispatcherProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {
+    if (message == WM_LUWOW_CALL) {
+        auto* work = reinterpret_cast<std::function<void()>*>(lParam);
+        (*work)();
+        delete work;
+        return 0;
+    }
     if (message == WM_LUWOW_CREATE_WINDOW) {
         auto* request = reinterpret_cast<WindowRequest*>(lParam);
         createRequestedWindow(request);
@@ -268,13 +273,6 @@ static int createWindow(lua_State* L) {
     return lua_yield(L, 0);
 }
 
-// udc.attach(window)
-static int attach(lua_State* L) {
-    getMainThreadInstance(L);
-    if (!attachedWindow(L, 1, true)) luaL_typeerror(L, 1, "Window of another library, such as gui's");
-    return 1;
-}
-
 // udc.loadFont(path)
 static int loadFont(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
@@ -299,12 +297,11 @@ const char* UdcModule::getModuleName() const {
 }
 
 const char* UdcModule::getModuleAlias() const {
-    return "Luwow";
+    return "Noctua";
 }
 
 static LuauExport exports[] = {
     { "createWindow", createWindow },
-    { "attach", attach },
     { "createView", Udc::createView },
     { "createScrollView", Udc::createScrollView },
     { "createTextLabel", Udc::createTextLabel },
@@ -326,6 +323,6 @@ const LuauExport* UdcModule::getExports() const {
     return exports;
 }
 
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc
 
-LUWOW_REGISTER_MODULE(Luwow::Udc::UdcModule)
+LUWOW_REGISTER_MODULE(Noctua::Udc::UdcModule)

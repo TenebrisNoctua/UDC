@@ -3,8 +3,8 @@
 
 #include "ColorCore.h"
 
-namespace Luwow::Udc::ControlLuau {
-    using Luwow::Colors::Color;
+namespace Noctua::Udc::ControlLuau {
+    using Noctua::Colors::Color;
 
     static bool isNone(lua_State* L, int index) {
         return lua_isnoneornil(L, index) || (lua_isboolean(L, index) && !lua_toboolean(L, index));
@@ -12,7 +12,7 @@ namespace Luwow::Udc::ControlLuau {
 
     std::optional<uint32_t> checkColor(lua_State* L, int index) {
         if (isNone(L, index)) return std::nullopt;
-        Color color = Luwow::Colors::checkColor(L, index);
+        Color color = Noctua::Colors::checkColor(L, index);
         return makeColor(color.toHex(), color.alphaByte());
     }
 
@@ -23,7 +23,7 @@ namespace Luwow::Udc::ControlLuau {
         }
         Color value = Color::fromHex(colorRgb(*color));
         value.a = static_cast<float>(colorAlpha(*color)) / 255.0f;
-        Luwow::Colors::pushColor(L, value);
+        Noctua::Colors::pushColor(L, value);
     }
 
     void pushVector2(lua_State* L, float x, float y) {
@@ -45,11 +45,11 @@ namespace Luwow::Udc::ControlLuau {
 
     std::optional<UDim2> checkOptionalUDim2(lua_State* L, int index) {
         if (isNone(L, index)) return std::nullopt;
-        return Luwow::UDims::checkUDim2Like(L, index);
+        return Noctua::UDims::checkUDim2Like(L, index);
     }
 
     void pushOptionalUDim2(lua_State* L, const std::optional<UDim2>& value) {
-        if (value) Luwow::UDims::pushUDim2(L, *value);
+        if (value) Noctua::UDims::pushUDim2(L, *value);
         else lua_pushnil(L);
     }
 
@@ -82,7 +82,7 @@ namespace Luwow::Udc::ControlLuau {
 
     void readUDim2(lua_State* L, const char* name, UDim2& out) {
         if (!field(L, name)) return;
-        out = Luwow::UDims::checkUDim2Like(L, -1);
+        out = Noctua::UDims::checkUDim2Like(L, -1);
         lua_pop(L, 1);
     }
 

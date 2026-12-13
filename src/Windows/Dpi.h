@@ -3,7 +3,7 @@
 #include <windows.h>
 
 // High-DPI support for Windows, kept in one place.
-namespace Luwow::Udc::Dpi {
+namespace Noctua::Udc::Dpi {
     // The DPI Windows treats as 100% scale
     constexpr UINT Default = 96;
 
@@ -20,4 +20,4 @@ namespace Luwow::Udc::Dpi {
     // Grows a client rectangle into the window rectangle with the window's frame at dpi
     void adjustWindowRect(RECT& rect, HWND hwnd, UINT dpi);
 
-} // namespace Luwow::Udc::Dpi
+} // namespace Noctua::Udc::Dpi

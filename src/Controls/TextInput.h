@@ -5,13 +5,13 @@
 
 #include <algorithm>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // How a TextInput shows its text.
     enum class TextInputType { Default, Password };
 
     // A text box with a selection. Fires OnChanged(text) on edits, OnSubmitted(text) on Enter, and
     // OnFocusLost(text) when it stops being focused.
-    class TextInput : public TextObject, public Luwow::Objects::ObjectUserdata<TextInput> {
+    class TextInput : public TextObject, public Noctua::Objects::ObjectUserdata<TextInput> {
     public:
         static constexpr const char* Name = "TextInput";
         using Super = TextObject;
@@ -91,4 +91,4 @@ namespace Luwow::Udc {
         void changed();
         void paintLines(ICanvas& canvas, const Rect& frame);
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

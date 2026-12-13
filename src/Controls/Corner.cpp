@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     CornerRadii Corner::resolve(const Rect& frame) const {
         float shorter = static_cast<float>(std::min(frame.width, frame.height));
         auto pixels = [shorter](const UDim& radius) {
@@ -18,7 +18,7 @@ namespace Luwow::Udc {
     void Corner::readDescriptor(lua_State* L) {
         ControlObject::readDescriptor(L);
         if (ControlLuau::field(L, "CornerRadius")) {
-            topLeft = topRight = bottomRight = bottomLeft = Luwow::UDims::checkUDimLike(L, -1);
+            topLeft = topRight = bottomRight = bottomLeft = Noctua::UDims::checkUDimLike(L, -1);
             lua_pop(L, 1);
         }
         const std::pair<const char*, UDim*> corners[] = {
@@ -27,19 +27,19 @@ namespace Luwow::Udc {
         };
         for (const auto& [name, corner] : corners) {
             if (!ControlLuau::field(L, name)) continue;
-            *corner = Luwow::UDims::checkUDimLike(L, -1);
+            *corner = Noctua::UDims::checkUDimLike(L, -1);
             lua_pop(L, 1);
         }
     }
 
     // Sets every corner. It reads back as the top left one, the others may differ.
     static int getCornerRadius(lua_State* L, Corner& object) {
-        Luwow::UDims::pushUDim(L, object.topLeft);
+        Noctua::UDims::pushUDim(L, object.topLeft);
         return 1;
     }
 
     static int setCornerRadius(lua_State* L, Corner& object) {
-        object.topLeft = object.topRight = object.bottomRight = object.bottomLeft = Luwow::UDims::checkUDimLike(L, 3);
+        object.topLeft = object.topRight = object.bottomRight = object.bottomLeft = Noctua::UDims::checkUDimLike(L, 3);
         object.invalidate();
         return 0;
     }
@@ -47,11 +47,11 @@ namespace Luwow::Udc {
     // Each corner is a UDim, or a number of pixels
 #define CORNER_RADIUS(Property, member)                                 \
     static int get##Property(lua_State* L, Corner& object) {            \
-        Luwow::UDims::pushUDim(L, object.member);                       \
+        Noctua::UDims::pushUDim(L, object.member);                       \
         return 1;                                                       \
     }                                                                   \
     static int set##Property(lua_State* L, Corner& object) {            \
-        object.member = Luwow::UDims::checkUDimLike(L, 3);              \
+        object.member = Noctua::UDims::checkUDimLike(L, 3);              \
         object.invalidate();                                            \
         return 0;                                                       \
     }
@@ -72,4 +72,4 @@ namespace Luwow::Udc {
             { "BottomLeftRadius", Bind<getBottomLeftRadius>, Bind<setBottomLeftRadius> },
         });
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

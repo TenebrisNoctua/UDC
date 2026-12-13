@@ -6,96 +6,9 @@
 
 #include <cmath>
 #include <cstdio>
-#include <cstring>
-#include <stdexcept>
 #include <string>
 
-namespace Luwow::Udc {
-
-// Attached windows, by their native window. Another library's windows are found again by it, and a
-// closed one's handle may be used again by a new window, so it's forgotten as soon as it closes.
-
-static IUdcModule* attachingModule = nullptr;
-static Luwow::Engine::ILuauHost* attachingHost = nullptr;
-static const char* const AttachedWindows = "udc.attachedWindows";
-
-void setAttachingModule(IUdcModule* module, Luwow::Engine::ILuauHost* host) {
-    attachingModule = module;
-    attachingHost = host;
-}
-
-static void pushAttachedTable(lua_State* L) {
-    lua_getfield(L, LUA_REGISTRYINDEX, AttachedWindows);
-    if (lua_istable(L, -1)) return;
-    lua_pop(L, 1);
-    lua_newtable(L);
-    lua_pushvalue(L, -1);
-    lua_setfield(L, LUA_REGISTRYINDEX, AttachedWindows);
-}
-
-static void forgetAttached(lua_State* L, void* handle) {
-    pushAttachedTable(L);
-    lua_pushlightuserdata(L, handle);
-    lua_pushnil(L);
-    lua_rawset(L, -3);
-    lua_pop(L, 1);
-}
-
-// Another library's window, an userdata typed Window whose getNativeHandle gives its platform window
-static void* nativeHandleOf(lua_State* L, int index) {
-    if (lua_type(L, index) != LUA_TUSERDATA || Luwow::Objects::BaseObject::is(L, index)) return nullptr;
-    if (!luaL_getmetafield(L, index, "__type")) return nullptr;
-    bool window = lua_isstring(L, -1) && std::strcmp(lua_tostring(L, -1), "Window") == 0;
-    lua_pop(L, 1);
-    if (!window) return nullptr;
-
-    lua_getfield(L, index, "getNativeHandle");
-    lua_pushvalue(L, index);
-    lua_call(L, 1, 1);
-    void* handle = lua_tolightuserdata(L, -1);
-    lua_pop(L, 1);
-    if (!handle) luaL_error(L, "the Window has no native window, it may have been closed");
-    return handle;
-}
-
-LuauWindow* attachedWindow(lua_State* L, int index, bool push) {
-    index = lua_absindex(L, index);
-    void* handle = nativeHandleOf(L, index);
-    if (!handle) return nullptr;
-
-    pushAttachedTable(L);
-    lua_pushlightuserdata(L, handle);
-    lua_rawget(L, -2);
-    if (!lua_isnil(L, -1)) {
-        LuauWindow* object = Luwow::Objects::BaseObject::check<LuauWindow>(L, -1, "Window");
-        if (push) lua_remove(L, -2);
-        else lua_pop(L, 2);
-        return object;
-    }
-    lua_pop(L, 1);
-
-    if (!attachingModule) luaL_error(L, "udc isn't initialized");
-    IWindow* window = nullptr;
-    std::string problem;
-    try {
-        window = attachingModule->attachWindow(handle);
-    } catch (const std::exception& e) {
-        problem = e.what();
-    }
-    if (!window) luaL_error(L, "couldn't draw into the Window: %s", problem.c_str());
-
-    ControlView* view = window->getControlView(attachingHost);
-    LuauWindow* object = LuauWindow::Create(L, window, view, "");
-    object->attachedHandle = handle;
-    window->onClosed = [object] { object->attachedClosed(); };
-
-    lua_pushlightuserdata(L, handle);
-    lua_pushvalue(L, -2);
-    lua_rawset(L, -4);
-    if (push) lua_remove(L, -2);
-    else lua_pop(L, 2);
-    return object;
-}
+namespace Noctua::Udc {
 
 LuauWindow* LuauWindow::Create(lua_State* L, IWindow* window, ControlView* view, const std::string& name) {
     LuauWindow* object = Push(L, window, view);
@@ -106,33 +19,29 @@ LuauWindow* LuauWindow::Create(lua_State* L, IWindow* window, ControlView* view,
 }
 
 void LuauWindow::destroy(lua_State* L) {
-    // Destroying it from a script doesn't fire OnClosed
+    // Destroying it from a script doesn't fire OnClose
     window->onCloseRequested = nullptr;
-    window->onClosed = nullptr;
+    window->onClose = nullptr;
     window->onFocused = nullptr;
-    for (int* ref : { &ownerRef, &onCloseRequestedRef, &onClosedRef, &onFocusedRef }) {
+    for (int* ref : { &ownerRef, &onCloseRequestedRef, &onCloseRef, &onFocusedRef }) {
         if (*ref != LUA_NOREF) lua_unref(L, *ref);
         *ref = LUA_NOREF;
     }
 
+    window->hide();
     view->destroyAll(L);
     view->owner = nullptr;
     releasePropertySignals(L);
-    if (attachedHandle) {
-        forgetAttached(L, attachedHandle);
-        attachedHandle = nullptr;
-        window->detach();
-    } else {
-        window->close();
-    }
+    window->destroy();
     BaseObject::destroy(L);
     release(L);
 }
 
-void LuauWindow::attachedClosed() {
-    Luwow::Engine::ILuauHost* host = view->luauHost;
-    Luwow::Engine::StateLock lock(host);
-    if (!isDestroyed()) destroy(host->getMainState());
+LuauWindow::~LuauWindow() {
+    window->onCloseRequested = nullptr;
+    window->onClose = nullptr;
+    window->onFocused = nullptr;
+    window->dispose();
 }
 
 std::vector<BaseGuiObject*> LuauWindow::childObjects() const {
@@ -142,11 +51,6 @@ std::vector<BaseGuiObject*> LuauWindow::childObjects() const {
 
 int LuauWindow::show(lua_State* L) {
     window->show();
-    return 0;
-}
-
-int LuauWindow::close(lua_State* L) {
-    window->close();
     return 0;
 }
 
@@ -201,7 +105,7 @@ void LuauWindow::fire(int ref, const char* event) {
 void LuauWindow::setOwnerObject(lua_State* L, int index) {
     IWindow* owner = nullptr;
     if (!lua_isnil(L, index)) {
-        LuauWindow* object = Luwow::Objects::BaseObject::check<LuauWindow>(L, index, "Window");
+        LuauWindow* object = Noctua::Objects::BaseObject::check<LuauWindow>(L, index, "Window");
         if (object == this) luaL_error(L, "a window can't own itself");
         owner = object->window;
     }
@@ -228,6 +132,15 @@ static int readFunction(lua_State* L, const char* name) {
 }
 
 void LuauWindow::readDescriptor(lua_State* L, bool centered) {
+    try {
+        readFields(L, centered);
+    } catch (...) {
+        destroy(L);
+        throw;
+    }
+}
+
+void LuauWindow::readFields(lua_State* L, bool centered) {
     lua_getfield(L, 1, "Owner");
     int ownerIndex = lua_gettop(L);
     if (!lua_isnil(L, ownerIndex)) setOwnerObject(L, ownerIndex);
@@ -248,9 +161,9 @@ void LuauWindow::readDescriptor(lua_State* L, bool centered) {
     lua_pop(L, 1);
 
     onCloseRequestedRef = readFunction(L, "OnCloseRequested");
-    onClosedRef = readFunction(L, "OnClosed");
+    onCloseRef = readFunction(L, "OnClose");
     window->onCloseRequested = [this] { fire(onCloseRequestedRef, "OnCloseRequested"); };
-    window->onClosed = [this] { fire(onClosedRef, "OnClosed"); };
+    window->onClose = [this] { fire(onCloseRef, "OnClose"); };
     onFocusedRef = readFunction(L, "OnFocused");
     window->onFocused = [this] { fire(onFocusedRef, "OnFocused"); };
 
@@ -344,7 +257,6 @@ int LuauWindow::Luau::getVisible(lua_State* L, LuauWindow& object) {
 void LuauWindow::RegisterClass(lua_State* L) {
     RegisterGuiObject<LuauWindow>(L, {
         { "Show",  &LuauWindow::show },
-        { "Close", &LuauWindow::close },
         { "Hide", &LuauWindow::hide },
         { "Focus", &LuauWindow::focus },
         { "Center", &LuauWindow::center },
@@ -366,4 +278,4 @@ void registerHandles(lua_State* L, Luwow::Engine::ILuauHost* host) {
     registerControlClasses(L, host);
 }
 
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

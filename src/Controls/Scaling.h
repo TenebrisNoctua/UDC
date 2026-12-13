@@ -3,7 +3,7 @@
 #include "Canvas.h"
 
 // High-DPI support, kept apart from the controls.
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     class Scaler {
     public:
         explicit Scaler(float scale) : factor(scale > 0 ? scale : 1.0f) {}
@@ -44,4 +44,4 @@ namespace Luwow::Udc {
         ICanvas& device;
         Scaler scaler;
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

@@ -1,6 +1,6 @@
 #include "TextLabel.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     void TextLabel::paint(ICanvas& canvas, const Rect& frame) {
         ControlObject::paint(canvas, frame);
         drawLines(canvas, frame, text, textColor);
@@ -13,4 +13,4 @@ namespace Luwow::Udc {
     void TextLabel::RegisterClass(lua_State* L) {
         RegisterGuiObject<TextLabel>(L, {}, TextObject::properties<TextLabel>());
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

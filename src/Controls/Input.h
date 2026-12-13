@@ -5,7 +5,7 @@
 #include <vector>
 
 // Pointer input, shared by every platform.
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // What a pointer is. Each platform tells them apart its own way.
     enum class PointerKind { Mouse, Touch, Pen };
 
@@ -57,4 +57,4 @@ namespace Luwow::Udc {
 
     // The name scripts get for a pointer kind: "Mouse", "Touch" or "Pen"
     const char* pointerKindName(PointerKind kind);
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

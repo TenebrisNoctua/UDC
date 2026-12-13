@@ -1,7 +1,7 @@
 #include "TextObject.h"
 #include "ControlView.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     static const char* const alignmentNames[] = { "Left", "Center", "Right", nullptr };
 
     // FontStyle is bold and italic together, in this order: neither, bold, italic, both
@@ -280,4 +280,4 @@ namespace Luwow::Udc {
         object.invalidate();
         return 0;
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

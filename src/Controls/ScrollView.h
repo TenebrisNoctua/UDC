@@ -3,9 +3,9 @@
 #include "ObjectUserdata.h"
 #include "ControlObject.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // A container whose children can be larger than it, scrolled with the mouse wheel or its scroll bars
-    class ScrollView : public ControlObject, public Luwow::Objects::ObjectUserdata<ScrollView> {
+    class ScrollView : public ControlObject, public Noctua::Objects::ObjectUserdata<ScrollView> {
     public:
         static constexpr const char* Name = "ScrollView";
         using Super = ControlObject;
@@ -60,4 +60,4 @@ namespace Luwow::Udc {
         int dragStart = 0;
         int dragScrollStart = 0;
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

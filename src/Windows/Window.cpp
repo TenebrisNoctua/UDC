@@ -4,18 +4,15 @@
 #include "Input.h"
 #include "Controls/ControlView.h"
 #include "PackageFiles.h"
+#include "UdcModule.h"
 #include <algorithm>
 #include <iostream>
 #include <string>
 #include <windowsx.h>
-#include <commctrl.h>
 #include "lua.h"
 #include "lualib.h"
 
-namespace Luwow::Udc {
-
-// Work another thread posts to the window's
-constexpr UINT WM_LUWOW_CALL = WM_APP + 0x4D;
+namespace Noctua::Udc {
 
 // WS_CLIPCHILDREN keeps drawn controls from painting over native ones.
 Window::Window(const WindowDescriptor& descriptor, Luwow::Engine::ILuauHost* host) : descriptor(descriptor), title(descriptor.Title), topMost(descriptor.TopMost) {
@@ -55,42 +52,19 @@ Window::Window(const WindowDescriptor& descriptor, Luwow::Engine::ILuauHost* hos
     if (descriptor.ClientWidth > 0 && descriptor.ClientHeight > 0) setClientSize(descriptor.ClientWidth, descriptor.ClientHeight);
     // The ANSI title above can't hold every character
     setTitle(descriptor.Title);
+    setOpen(true);
 }
 
-// The window stays the other library's.
-Window::Window(HWND window) : attached(true), hWnd(window) {
-    int length = GetWindowTextLengthW(hWnd);
-    std::wstring text(static_cast<size_t>(length), L'\0');
-    if (length > 0) GetWindowTextW(hWnd, text.data(), length + 1);
-    title = toUtf8(text);
-    topMost = (GetWindowLongPtr(hWnd, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
-    dpi = Dpi::forWindow(hWnd);
+static int openWindows = 0;
 
-    SetWindowLongPtr(hWnd, GWL_STYLE, GetWindowLongPtr(hWnd, GWL_STYLE) | WS_CLIPCHILDREN);
-    SetWindowSubclass(hWnd, attachedProc, 0, reinterpret_cast<DWORD_PTR>(this));
+bool Window::anyOpen() {
+    return openWindows > 0;
 }
 
-LRESULT CALLBACK Window::attachedProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR, DWORD_PTR data) {
-    Window* window = reinterpret_cast<Window*>(data);
-    LRESULT result = 0;
-    if (window->handleControlMessage(message, wParam, lParam, result)) return result;
-
-    // The other library still handles its own destruction, after the controls learn the window is gone
-    if (message == WM_DESTROY) {
-        RemoveWindowSubclass(hWnd, attachedProc, 0);
-        window->destroyed();
-    }
-    return DefSubclassProc(hWnd, message, wParam, lParam);
-}
-
-void Window::detach() {
-    dispatch([this] {
-        if (!attached || !hWnd) return;
-        RemoveWindowSubclass(hWnd, attachedProc, 0);
-        // Its own procedure paints the area the controls were in
-        InvalidateRect(hWnd, NULL, TRUE);
-        hWnd = NULL;
-    });
+void Window::setOpen(bool value) {
+    if (open == value) return;
+    open = value;
+    openWindows += value ? 1 : -1;
 }
 
 ControlView* Window::getControlView(Luwow::Engine::ILuauHost* luauHost) {
@@ -107,12 +81,13 @@ static bool isWindowThread(HWND hWnd) {
 
 void Window::dispatch(std::function<void()> work) {
     if (!hWnd) return;
-    if (isWindowThread(hWnd)) {
-        work();
-        return;
-    }
-    auto* posted = new std::function<void()>(std::move(work));
-    if (!PostMessage(hWnd, WM_LUWOW_CALL, 0, reinterpret_cast<LPARAM>(posted))) delete posted;
+    if (isWindowThread(hWnd)) work();
+    else postToMainThread(std::move(work));
+}
+
+// Posted even on the main thread, behind the work other threads posted before
+void Window::dispose() {
+    postToMainThread([this] { delete this; });
 }
 
 void Window::show() {
@@ -120,18 +95,24 @@ void Window::show() {
         if (!hWnd) return;
         if (modal && owner && owner->hWnd) EnableWindow(owner->hWnd, FALSE);
         ShowWindow(hWnd, SW_SHOW);
+        setOpen(true);
     });
-}
-
-void Window::close() {
-    dispatch([this] { destroyNative(); });
 }
 
 void Window::hide() {
     dispatch([this] {
         if (!hWnd) return;
+        bool shown = IsWindowVisible(hWnd);
         releaseOwner();
         ShowWindow(hWnd, SW_HIDE);
+        setOpen(false);
+        if (shown && onClose) onClose(); // OnClose fires when it was shown
+    });
+}
+
+void Window::destroy() {
+    dispatch([this] {
+        if (hWnd) DestroyWindow(hWnd);
     });
 }
 
@@ -243,24 +224,21 @@ void Window::releaseOwner() {
     if (hadFocus) SetForegroundWindow(owner->hWnd);
 }
 
-void Window::destroyNative() {
-    if (!hWnd) return;
-    releaseOwner();
-    DestroyWindow(hWnd);
-}
-
 void Window::closeRequested() {
     if (onCloseRequested) onCloseRequested();
-    if (!preventClose) destroyNative();
+    if (!preventClose) hide();
 }
 
+// A shown window can go without being hidden first, such as with its owner
 void Window::destroyed() {
+    bool shown = IsWindowVisible(hWnd);
     hWnd = NULL;
-    if (onClosed) onClosed();
+    setOpen(false);
+    if (shown && onClose) onClose();
 }
 
 Window::~Window() {
-    //DestroyWindow(hWnd);
+    if (hWnd) DestroyWindow(hWnd);
     if (smallIcon) DestroyIcon(smallIcon);
     if (bigIcon) DestroyIcon(bigIcon);
 }
@@ -324,13 +302,6 @@ static int wheelPixels(WPARAM wParam, int& remainder) {
 
 bool Window::handleControlMessage(UINT message, WPARAM wParam, LPARAM lParam, LRESULT& result) {
     result = 0;
-
-    if (message == WM_LUWOW_CALL) {
-        auto* work = reinterpret_cast<std::function<void()>*>(lParam);
-        (*work)();
-        delete work;
-        return true;
-    }
 
     // Moving to a monitor with another scale, or changing the scale.
     if (message == WM_DPICHANGED) {
@@ -471,4 +442,4 @@ bool Window::handleControlMessage(UINT message, WPARAM wParam, LPARAM lParam, LR
     return false;
 }
 
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

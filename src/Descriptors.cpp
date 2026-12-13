@@ -3,7 +3,7 @@
 #include "lua.h"
 #include "lualib.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
 
 int getParentIndex(lua_State* L) {
     bool hasArgument = !lua_isnoneornil(L, 2);
@@ -81,4 +81,4 @@ WindowDescriptor getWindowDescriptor(lua_State* L) {
     return windowDescriptor;
 }
 
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

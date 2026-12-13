@@ -3,9 +3,9 @@
 #include "ObjectUserdata.h"
 #include "ImageObject.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // An image
-    class ImageLabel : public ImageObject, public Luwow::Objects::ObjectUserdata<ImageLabel> {
+    class ImageLabel : public ImageObject, public Noctua::Objects::ObjectUserdata<ImageLabel> {
     public:
         static constexpr const char* Name = "ImageLabel";
         using Super = ImageObject;
@@ -14,4 +14,4 @@ namespace Luwow::Udc {
 
         ImageLabel() : ImageObject(ControlKind::ImageLabel) {}
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

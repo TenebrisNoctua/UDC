@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     static constexpr float Pi = 3.14159265358979f;
 
     // Each byte, the transparency one too, blended on its own
@@ -238,4 +238,4 @@ namespace Luwow::Udc {
             { "Enabled", Bind<getEnabled>, Bind<setEnabled> },
         });
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

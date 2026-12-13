@@ -4,19 +4,17 @@
 #include <memory>
 #include <unordered_map>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
 
 class CocoaSurface;
 
 class Window : public IWindow {
 public:
     Window(const WindowDescriptor& descriptor, Luwow::Engine::ILuauHost* host);
-    // Draws into another library's NSWindow, through a view of its own inside the window's content view
-    explicit Window(void* attachedWindow);
     ~Window() override;
     void show() override;
-    void close() override;
     void hide() override;
+    void destroy() override;
     void focus() override;
     void center() override;
 
@@ -34,13 +32,12 @@ public:
     void getClientSize(int& width, int& height) const override;
     void setClientSize(int width, int height) override;
 
-    // the user asked to close it, returns whether it closes
-    bool closeRequested();
-    // it's closing
+    // the user asked to close it
+    void closeRequested();
+    // the native window is closing
     void destroyed();
     ControlView* getControlView(Luwow::Engine::ILuauHost* luauHost) override;
-    bool isAttached() const override { return attached; }
-    void detach() override;
+    void dispose() override;
 
     WindowDescriptor getDescriptor() const { return descriptor; }
     void* getNativeContentView() const;
@@ -53,6 +50,9 @@ private:
     // A shown modal window's owner takes input again
     void releaseOwner();
 
+    bool open = false;
+    void setOpen(bool value);
+
     std::string title;
     Window* owner = nullptr;
     bool modal = false;
@@ -63,15 +63,11 @@ private:
     WindowDescriptor descriptor;
     void* nativeWindow = nullptr;
     void* nativeDelegate = nullptr;
-    // The view the controls are drawn in: an own window's content view, or one inside an attached window's
+    // The view the controls are drawn in, the window's content view
     void* drawnView = nullptr;
-    bool attached = false;
-    // An attached window's delegate is the other library's, so closing and focus come as notifications
-    void* closeObserver = nullptr;
-    void* focusObserver = nullptr;
 
     std::unique_ptr<CocoaSurface> surface;
     std::unique_ptr<ControlView> controlView;
 };
 
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

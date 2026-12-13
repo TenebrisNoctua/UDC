@@ -4,7 +4,7 @@
 
 #include <thread>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
 
 using ILuauHost = Luwow::Engine::ILuauHost;
 using RunMode = Luwow::Engine::RunMode;
@@ -12,14 +12,13 @@ using RunMode = Luwow::Engine::RunMode;
 class UdcModule : public IUdcModule {
 public:
     UdcModule();
-    ~UdcModule() = default;
+    ~UdcModule();
 
     const char* getModuleName() const override;
     const char* getModuleAlias() const override;
     const LuauExport* getExports() const override;
     ILuauModule* initialize(ILuauHost* host) override;
     IWindow* createWindow(const WindowDescriptor& descriptor) override;
-    IWindow* attachWindow(void* nativeHandle) override;
 
     RunMode getRunMode() const override;
     ILuauHost* getHost() const { return host; }
@@ -35,4 +34,4 @@ private:
     bool createdWindow = false;
 };
 
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

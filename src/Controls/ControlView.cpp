@@ -12,7 +12,7 @@
 #include <iterator>
 #include <cstdio>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     using Message = Luwow::Engine::Message;
     namespace Topics = Luwow::Engine::Topics;
 
@@ -82,11 +82,7 @@ namespace Luwow::Udc {
     }
 
     void ControlView::release(ControlObject& control, lua_State* L) {
-        for (auto& [event, ref] : control.handlers) lua_unref(L, ref);
-        control.handlers.clear();
-        control.releasePropertySignals(L);
-        if (control.flexTable != LUA_NOREF) lua_unref(L, control.flexTable);
-        control.flexTable = LUA_NOREF;
+        control.releaseReferences(L);
         controls.erase(control.id);
         watched.erase(control.id);
 
@@ -578,4 +574,4 @@ namespace Luwow::Udc {
         windowFocused = focused;
         surface->invalidate();
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

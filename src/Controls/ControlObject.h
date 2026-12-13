@@ -11,11 +11,11 @@
 #include <unordered_map>
 #include <vector>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     class ControlView;
 
-    using UDim = Luwow::UDims::UDim;
-    using UDim2 = Luwow::UDims::UDim2;
+    using UDim = Noctua::UDims::UDim;
+    using UDim2 = Noctua::UDims::UDim2;
 
     enum class ControlKind {
         View,
@@ -145,6 +145,8 @@ namespace Luwow::Udc {
 
         // Luau handlers by event name, as registry references
         std::unordered_map<std::string, int> handlers;
+        // Releases the registry references above, the Flex table's and the property signals'
+        void releaseReferences(lua_State* L);
 
         bool hovered = false;
         bool pressed = false;
@@ -330,4 +332,4 @@ namespace Luwow::Udc {
             static int getAbsoluteFrame(lua_State* L, ControlObject& object);
         };
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

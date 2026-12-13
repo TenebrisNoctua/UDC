@@ -1,11 +1,11 @@
 -- This is the type system for the UDC (User-Drawn Controls) API as it exists in C++ code.
 
-local baseobject = require("@Luwow/baseobject")
-local color = require("@Luwow/color")
-local rect = require("@Luwow/rect")
+local baseobject = require("@Noctua/baseobject")
+local color = require("@Noctua/color")
+local rect = require("@Noctua/rect")
 local signal = require("@Luwow/signal")
-local udim = require("@Luwow/udim")
-local udim2 = require("@Luwow/udim2")
+local udim = require("@Noctua/udim")
+local udim2 = require("@Noctua/udim2")
 
 --[=[
     UDC uses other libraries as dependencies, including their types.
@@ -73,14 +73,11 @@ export type Window = BaseGuiObject & {
     Show: (self: Window) -> (),
 
     --[=[
-		Hides the window, it can be shown again.
+		Hides the window, as its close button does, and fires OnClose if it was shown. It can be shown
+		again, and keeps its controls until it's destroyed or the engine closes. The program ends once no
+		window is shown or waiting to be shown.
 	]=]
     Hide: (self: Window) -> (),
-
-    --[=[
-		Closes the native window and fires OnClosed. The controls are kept until it's destroyed.
-	]=]
-    Close: (self: Window) -> (),
 
     --[=[
 		Brings the window to the front and gives it the keyboard.
@@ -448,11 +445,11 @@ export type WindowDescriptor = {
     -- Whether the window lets the input pass to the owner window.
     Modal: boolean?,
     PreventClose: boolean?,
-    -- Called when the user asks to close the window, such as with its close button. It closes
+    -- Called when the user asks to close the window, such as with its close button. It's hidden
     -- afterwards unless PreventClose is set.
     OnCloseRequested: (() -> ())?,
-    -- Called once the window is closed, by the user or by Close. Destroy doesn't call it.
-    OnClosed: (() -> ())?,
+    -- Called once the shown window is hidden, by the user or by Hide. Destroy hides it without calling it.
+    OnClose: (() -> ())?,
     -- Called when the window becomes the active one, such as when it's clicked or shown.
     OnFocused: (() -> ())?
 }
@@ -622,15 +619,6 @@ export type Udc = {
 		@return The new Window object.
 	]=]
     createWindow: (descriptor: WindowDescriptor) -> Window,
-
-    --[=[
-		The Window drawing into a gui library's window, made the first time and the same one after.
-		Controls given the native window as their Parent have it as their Parent. Main thread only.
-
-		@param window A window from gui.
-		@return The UDC Window drawing into it.
-	]=]
-    attach: (window: any) -> Window,
 
     --[=[
 		Plays the system's sound for a message of the kind, the one dialogs play.

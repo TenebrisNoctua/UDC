@@ -1,6 +1,6 @@
 #include "Stroke.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // The canvas strokes inside the rectangle it's given, so it's given the frame grown by the thickness
     const char* const StrokePositionNames[] = { "Outer", "Center", "Inner", nullptr };
 
@@ -67,4 +67,4 @@ namespace Luwow::Udc {
             { "StrokePosition", Bind<getStrokePosition>, Bind<setStrokePosition> },
         });
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

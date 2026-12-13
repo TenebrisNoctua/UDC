@@ -6,7 +6,7 @@
 #include <windows.h>
 
 // Text drawn and measured with DirectWrite.
-namespace Luwow::Udc::DirectWriteText {
+namespace Noctua::Udc::DirectWriteText {
     // Makes a font file's families usable by name
     bool addFontFile(const std::string& path);
 
@@ -21,4 +21,4 @@ namespace Luwow::Udc::DirectWriteText {
     // while it's selected into the DC drawn on. Forgotten again before it's deleted.
     void addBackBuffer(HBITMAP bitmap);
     void removeBackBuffer(HBITMAP bitmap);
-} // namespace Luwow::Udc::DirectWriteText
+} // namespace Noctua::Udc::DirectWriteText

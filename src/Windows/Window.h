@@ -7,19 +7,17 @@
 #include <windows.h>
 #include <unordered_map>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
 
 class GdiSurface;
 
 class Window : public IWindow {
 public:
     Window(const WindowDescriptor& descriptor, Luwow::Engine::ILuauHost* host);
-    // Draws into another library's window, through a subclass of it rather than a window of its own
-    explicit Window(HWND attached);
     ~Window();
     virtual void show() override;
-    virtual void close() override;
     void hide() override;
+    void destroy() override;
     void focus() override;
     void center() override;
 
@@ -41,9 +39,10 @@ public:
     void closeRequested();
     // the native window is gone
     void destroyed();
+    // Whether a window is open
+    static bool anyOpen();
     ControlView* getControlView(Luwow::Engine::ILuauHost* luauHost) override;
-    bool isAttached() const override { return attached; }
-    void detach() override;
+    void dispose() override;
 
     // Handles the window messages drawn controls need, returns false to leave a message to the default handling
     bool handleControlMessage(UINT message, WPARAM wParam, LPARAM lParam, LRESULT& result);
@@ -53,18 +52,15 @@ public:
     HWND getHWND() const { return hWnd; };
 
 private:
-    // The subclass procedure of an attached window, its messages before its own procedure has them
-    static LRESULT CALLBACK attachedProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR id, DWORD_PTR data);
-    bool attached = false;
-
     int wheelRemainderX = 0;
     int wheelRemainderY = 0;
     // Runs work on the window's thread
     void dispatch(std::function<void()> work);
-    // Destroys the native window, giving a modal one's owner its input back first
-    void destroyNative();
     // A shown modal window's owner takes input again, and the focus when this one had it
     void releaseOwner();
+
+    bool open = false;
+    void setOpen(bool value);
 
     std::string title;
     Window* owner = nullptr;
@@ -87,4 +83,4 @@ private:
     void loadIcons(Luwow::Engine::ILuauHost* host);
 };
 
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

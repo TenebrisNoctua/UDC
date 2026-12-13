@@ -11,17 +11,17 @@
 #include "lua.h"
 #include "lualib.h"
 
-using Luwow::Udc::ControlView;
-using Luwow::Udc::PointerButton;
-namespace MacInput = Luwow::Udc::MacInput;
-using Luwow::Udc::Key;
-using Luwow::Udc::KeyModifiers;
+using Noctua::Udc::ControlView;
+using Noctua::Udc::PointerButton;
+namespace MacInput = Noctua::Udc::MacInput;
+using Noctua::Udc::Key;
+using Noctua::Udc::KeyModifiers;
 
 // The window's content view. Flipped, so coordinates start at the top left.
 // Once the window has drawn controls, it paints them and sends them its mouse and keyboard input.
 @interface LuwowUdcContentView : NSView
 @property (nonatomic, assign) ControlView* controlView;
-@property (nonatomic, assign) Luwow::Udc::CocoaSurface* surface;
+@property (nonatomic, assign) Noctua::Udc::CocoaSurface* surface;
 @property (nonatomic, strong) NSTrackingArea* trackingArea;
 @end
 
@@ -227,17 +227,19 @@ using Luwow::Udc::KeyModifiers;
 }
 @end
 
-// Windows not closed yet, the application ends with the last one
 static int openWindows = 0;
 
 @interface LuwowUdcWindowDelegate : NSObject <NSWindowDelegate>
-@property (nonatomic, assign) Luwow::Udc::Window* window;
+@property (nonatomic, assign) Noctua::Udc::Window* window;
 @end
 
 @implementation LuwowUdcWindowDelegate
+// The close button hides the window, the native window stays until it's destroyed
 - (BOOL)windowShouldClose:(NSWindow*)sender {
     (void)sender;
-    return self.window ? self.window->closeRequested() : YES;
+    if (!self.window) return YES;
+    self.window->closeRequested();
+    return NO;
 }
 
 - (void)windowDidBecomeKey:(NSNotification*)notification {
@@ -245,21 +247,27 @@ static int openWindows = 0;
     if (self.window && self.window->onFocused) self.window->onFocused();
 }
 
-// The application ends with the last window, unless another library's windows are still shown
 - (void)windowWillClose:(NSNotification*)notification {
+    (void)notification;
     if (self.window) self.window->destroyed();
-    if (--openWindows > 0) return;
-    for (NSWindow* other in [NSApp windows]) {
-        if (other != [notification object] && [other isVisible] && ![[other delegate] isKindOfClass:[LuwowUdcWindowDelegate class]]) return;
-    }
-    [[NSApplication sharedApplication] terminate:nil];
 }
 @end
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
+
+// The application ends with the last open window, unless another library's windows are still shown
+void Window::setOpen(bool value) {
+    if (open == value) return;
+    open = value;
+    openWindows += value ? 1 : -1;
+    if (openWindows > 0) return;
+    for (NSWindow* other in [NSApp windows]) {
+        if ([other isVisible] && ![[other delegate] isKindOfClass:[LuwowUdcWindowDelegate class]]) return;
+    }
+    [[NSApplication sharedApplication] terminate:nil];
+}
 
 Window::Window(const WindowDescriptor& descriptor, Luwow::Engine::ILuauHost* host) : descriptor(descriptor), title(descriptor.Title), topMost(descriptor.TopMost) {
-    ++openWindows;
     @autoreleasepool {
         NSScreen* screen = [NSScreen mainScreen];
         NSRect screenFrame = [screen frame];
@@ -299,50 +307,7 @@ Window::Window(const WindowDescriptor& descriptor, Luwow::Engine::ILuauHost* hos
         nativeWindow = (__bridge_retained void*)window;
         nativeDelegate = (__bridge_retained void*)delegate;
     }
-}
-
-// The window stays the other library's, its delegate, its content view and the native controls in it. The
-// drawn view fills the content view beneath them, and follows its size.
-Window::Window(void* attachedWindow) : attached(true) {
-    @autoreleasepool {
-        NSWindow* window = (__bridge NSWindow*)attachedWindow;
-        title = [[window title] UTF8String] ?: "";
-        topMost = [window level] >= NSFloatingWindowLevel;
-
-        NSView* content = [window contentView];
-        LuwowUdcContentView* view = [[LuwowUdcContentView alloc] initWithFrame:[content bounds]];
-        [view setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable];
-        [content addSubview:view positioned:NSWindowBelow relativeTo:nil];
-        drawnView = (__bridge_retained void*)view;
-        nativeWindow = (__bridge_retained void*)window;
-
-        NSNotificationCenter* center = [NSNotificationCenter defaultCenter];
-        Window* target = this;
-        id closing = [center addObserverForName:NSWindowWillCloseNotification object:window queue:nil
-            usingBlock:^(NSNotification*) { target->destroyed(); }];
-        id focused = [center addObserverForName:NSWindowDidBecomeKeyNotification object:window queue:nil
-            usingBlock:^(NSNotification*) { if (target->onFocused) target->onFocused(); }];
-        closeObserver = (__bridge_retained void*)closing;
-        focusObserver = (__bridge_retained void*)focused;
-    }
-}
-
-void Window::detach() {
-    dispatch(^{
-        if (!attached || !drawnView) return;
-        LuwowUdcContentView* view = (__bridge LuwowUdcContentView*)drawnView;
-        view.controlView = nullptr;
-        view.surface = nullptr;
-        [view removeFromSuperview];
-
-        NSNotificationCenter* center = [NSNotificationCenter defaultCenter];
-        for (void** observer : { &closeObserver, &focusObserver }) {
-            if (!*observer) continue;
-            id token = (__bridge_transfer id)*observer;
-            *observer = nullptr;
-            [center removeObserver:token];
-        }
-    });
+    setOpen(true);
 }
 
 Window::~Window() {
@@ -353,17 +318,10 @@ Window::~Window() {
             view.controlView = nullptr;
             view.surface = nullptr;
         }
-        NSNotificationCenter* center = [NSNotificationCenter defaultCenter];
-        for (void** observer : { &closeObserver, &focusObserver }) {
-            if (!*observer) continue;
-            id token = (__bridge_transfer id)*observer;
-            *observer = nullptr;
-            [center removeObserver:token];
-        }
-        if (attached && drawnView) {
-            id view = (__bridge_transfer id)drawnView;
-            drawnView = nullptr;
-            (void)view;
+        if (nativeWindow && !closed) {
+            NSWindow* w = (__bridge NSWindow*)nativeWindow;
+            [w setDelegate:nil];
+            [w close];
         }
         if (nativeDelegate) {
             id delegate = (__bridge_transfer id)nativeDelegate;
@@ -398,23 +356,20 @@ void Window::show() {
         throw std::runtime_error("Window not found");
     }
     dispatch(^{
+        if (closed) return;
         if (owner) {
             if (modal) owner->setEnabled(false);
             [(__bridge NSWindow*)owner->nativeWindow addChildWindow:w ordered:NSWindowAbove];
         }
         [w makeKeyAndOrderFront:nil];
+        setOpen(true);
     });
 }
 
-void Window::close() {
-    NSWindow* w = (__bridge NSWindow*)nativeWindow;
-    if (!w) {
-        throw std::runtime_error("Window not found");
-    }
+void Window::destroy() {
     dispatch(^{
         if (closed) return;
-        releaseOwner();
-        [w close];
+        [(__bridge NSWindow*)nativeWindow close];
     });
 }
 
@@ -423,11 +378,21 @@ void Window::dispatch(void (^work)()) {
     else dispatch_async(dispatch_get_main_queue(), work);
 }
 
+// Queued even on the main thread, behind the work other threads queued before
+void Window::dispose() {
+    Window* window = this;
+    dispatch_async(dispatch_get_main_queue(), ^{ delete window; });
+}
+
 void Window::hide() {
     dispatch(^{
+        if (closed) return;
         NSWindow* w = (__bridge NSWindow*)nativeWindow;
+        bool shown = [w isVisible];
         releaseOwner();
         [w orderOut:nil];
+        setOpen(false);
+        if (shown && onClose) onClose(); // OnClose fires when it was shown
     });
 }
 
@@ -520,16 +485,17 @@ void Window::releaseOwner() {
     owner->setEnabled(true);
 }
 
-bool Window::closeRequested() {
+void Window::closeRequested() {
     if (onCloseRequested) onCloseRequested();
-    if (preventClose) return false;
-    releaseOwner();
-    return true;
+    if (!preventClose) hide();
 }
 
+// A shown window can go without being hidden first, such as with its owner
 void Window::destroyed() {
+    bool shown = [(__bridge NSWindow*)nativeWindow isVisible];
     closed = true;
-    if (onClosed) onClosed();
+    setOpen(false);
+    if (shown && onClose) onClose();
 }
 
 void* Window::getNativeContentView() const {
@@ -537,7 +503,7 @@ void* Window::getNativeContentView() const {
     if (!w) {
         return nullptr;
     }
-    return attached ? drawnView : (__bridge void*)[w contentView];
+    return (__bridge void*)[w contentView];
 }
 
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

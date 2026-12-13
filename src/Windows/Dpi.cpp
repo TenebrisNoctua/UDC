@@ -1,6 +1,6 @@
 #include "Dpi.h"
 
-namespace Luwow::Udc::Dpi {
+namespace Noctua::Udc::Dpi {
     namespace {
         // Not every SDK declares these, their values are fixed by Windows
         using DpiContext = HANDLE;
@@ -62,4 +62,4 @@ namespace Luwow::Udc::Dpi {
     int scale(int value, UINT dpi) {
         return MulDiv(value, static_cast<int>(dpi), static_cast<int>(Default));
     }
-} // namespace Luwow::Udc::Dpi
+} // namespace Noctua::Udc::Dpi

@@ -11,16 +11,19 @@ class ILuauHost;
 }
 
 // Abstract interface for the UDC API consistent across platform implementations
-namespace Luwow::Udc {
+namespace Noctua::Udc {
 
 class ControlView;
 
 class IWindow {
 public:
     virtual ~IWindow() = default;
+    // A window is open from when it's made, or shown, until it's hidden. The message loop runs while one is.
     virtual void show() = 0;
-    virtual void close() = 0;
+    // What its close button does, unless preventClose is set. It can be shown again.
     virtual void hide() = 0;
+    // Hides it, then destroys its native window
+    virtual void destroy() = 0;
     // Brings it to the front and gives it the keyboard
     virtual void focus() = 0;
     // Moves it to the middle of its owner, or of the screen without one
@@ -45,10 +48,10 @@ public:
     virtual void getClientSize(int& width, int& height) const = 0;
     virtual void setClientSize(int width, int height) = 0;
 
-    // Run on the window's thread: when the user asks to close it, before it closes unless preventClose
-    // is set, and once its native window is gone, closed by the user or by code
+    // Run on the window's thread: when the user asks to close it, before it's hidden unless preventClose
+    // is set, and once a shown window is hidden, or its native window goes, such as with its owner's
     std::function<void()> onCloseRequested;
-    std::function<void()> onClosed;
+    std::function<void()> onClose;
     // Run on the window's thread when it becomes the active window
     std::function<void()> onFocused;
     bool preventClose = false;
@@ -56,11 +59,9 @@ public:
     // The window's drawn controls, created with the first one
     virtual ControlView* getControlView(Luwow::Engine::ILuauHost* luauHost) = 0;
 
-    // Whether it's another library's native window that UDC only draws into.
-    // Its frame, native controls and closing are left to that library.
-    virtual bool isAttached() const = 0;
-    // Stops drawing into an attached window and giving it input, the native window stays as it is
-    virtual void detach() = 0;
+    // Deletes the window on its thread, after the work already sent there. Called either when its Luau object is
+    // collected, once it's destroyed, or as the engine closes, which also destroys its native window.
+    virtual void dispose() = 0;
 };
 
 // Interface for the UDC API consistent across platforms
@@ -68,7 +69,5 @@ class IUdcModule : public Luwow::Engine::ILuauModule {
 public:
     virtual ~IUdcModule() = default;
     virtual IWindow* createWindow(const WindowDescriptor& descriptor) = 0;
-    // Another library's window to draw controls into, by its native handle. Called on the main thread.
-    virtual IWindow* attachWindow(void* nativeHandle) = 0;
 };
 }

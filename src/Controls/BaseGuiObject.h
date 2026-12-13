@@ -7,12 +7,12 @@
 #include <unordered_map>
 #include <vector>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // The base of every gui object.
-    class BaseGuiObject : public virtual Luwow::Objects::BaseObject {
+    class BaseGuiObject : public virtual Noctua::Objects::BaseObject {
     public:
         static constexpr const char* Name = "BaseGuiObject";
-        using Super = Luwow::Objects::BaseObject;
+        using Super = Noctua::Objects::BaseObject;
 
         // The object it's in: nullptr for a window, and for a control once it's destroyed
         virtual BaseGuiObject* parentObject() const = 0;
@@ -57,4 +57,4 @@ namespace Luwow::Udc {
             static int setParent(lua_State* L, BaseGuiObject& object);
         };
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

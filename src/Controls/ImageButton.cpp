@@ -1,7 +1,7 @@
 #include "ImageButton.h"
 #include "ControlView.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // Pressed wins while the pointer is still over the button, like TextButton
     void ImageButton::paint(ICanvas& canvas, const Rect& frame) {
         bool showPressed = pressed && hovered;
@@ -71,4 +71,4 @@ namespace Luwow::Udc {
             { "PressedColor", Bind<getPressedColor>, Bind<setPressedColor> },
         }));
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

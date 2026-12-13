@@ -4,7 +4,7 @@
 
 #include <memory>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // How an image fills its control, stretched to the frame, fitted inside it
     // keeping its proportions, cropped to cover it keeping its proportions, nine-sliced so its borders keep
     // their size, or tiled
@@ -125,4 +125,4 @@ namespace Luwow::Udc {
             static int setTileSize(lua_State* L, ImageObject& object);
         };
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

@@ -15,7 +15,7 @@ namespace Luwow::Engine {
 class ILuauHost;
 }
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // Owns a window's drawn controls: paints them, routes the window's input to them, and runs their
     // Luau handlers.
     class ControlView {
@@ -174,4 +174,4 @@ namespace Luwow::Udc {
         bool windowFocused = true;
         KeyModifiers currentModifiers;
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

@@ -23,11 +23,11 @@
 #include "lua.h"
 #include "lualib.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     void registerControlClasses(lua_State* L, Luwow::Engine::ILuauHost* host) {
-        Luwow::Colors::registerColor(L);
-        Luwow::Rects::registerRect(L);
-        Luwow::UDims::registerUDims(L);
+        Noctua::Colors::registerColor(L);
+        Noctua::Rects::registerRect(L);
+        Noctua::UDims::registerUDims(L);
         Luwow::Signals::registerSignals(L, host);
 
         View::RegisterClass(L);
@@ -45,16 +45,14 @@ namespace Luwow::Udc {
     }
 
     ControlObject* toControl(lua_State* L, int index) {
-        return dynamic_cast<ControlObject*>(Luwow::Objects::BaseObject::to(L, index));
+        return dynamic_cast<ControlObject*>(Noctua::Objects::BaseObject::to(L, index));
     }
 
     ControlObject* checkParent(lua_State* L, int index) {
-        // Another library's window, such as the gui library's, is drawn into by a UDC window of its own
-        if (LuauWindow* attached = attachedWindow(L, index, false)) return &attached->controls()->root();
-        if (!Luwow::Objects::BaseObject::is(L, index)) luaL_typeerror(L, index, "Window or ControlObject");
+        if (!Noctua::Objects::BaseObject::is(L, index)) luaL_typeerror(L, index, "Window or ControlObject");
 
         // Raises for destroyed objects
-        Luwow::Objects::BaseObject* object = Luwow::Objects::BaseObject::check(L, index);
+        Noctua::Objects::BaseObject* object = Noctua::Objects::BaseObject::check(L, index);
         if (auto* window = dynamic_cast<LuauWindow*>(object)) return &window->controls()->root();
 
         auto* parent = dynamic_cast<ControlObject*>(object);
@@ -73,7 +71,14 @@ namespace Luwow::Udc {
 
         // The control lives in its userdata, left on the stack as the result
         T* control = T::Push(L);
-        if (hasDescriptor) control->readDescriptor(L);
+        if (hasDescriptor) {
+            try {
+                control->readDescriptor(L);
+            } catch (...) {
+                control->releaseReferences(L);
+                throw;
+            }
+        }
         parent->view->add(control, parent, L);
         return 1;
     }
@@ -90,4 +95,4 @@ namespace Luwow::Udc {
     int createStroke(lua_State* L) { return createControl<Stroke>(L); }
     int createImageButton(lua_State* L) { return createControl<ImageButton>(L); }
     int createGradient(lua_State* L) { return createControl<Gradient>(L); }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

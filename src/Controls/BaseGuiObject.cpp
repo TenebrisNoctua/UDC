@@ -5,7 +5,7 @@
 #include "lua.h"
 #include "lualib.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // Pushes object[property], through its __index, so it's the value scripts see
     static void pushProperty(lua_State* L, BaseGuiObject& object, const char* property) {
         lua_checkstack(L, 4);
@@ -114,4 +114,4 @@ namespace Luwow::Udc {
         object.setParentObject(L, 3);
         return 0;
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

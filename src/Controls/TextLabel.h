@@ -3,9 +3,9 @@
 #include "ObjectUserdata.h"
 #include "TextObject.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // One line of text
-    class TextLabel : public TextObject, public Luwow::Objects::ObjectUserdata<TextLabel> {
+    class TextLabel : public TextObject, public Noctua::Objects::ObjectUserdata<TextLabel> {
     public:
         static constexpr const char* Name = "TextLabel";
         using Super = TextObject;
@@ -17,4 +17,4 @@ namespace Luwow::Udc {
         void paint(ICanvas& canvas, const Rect& frame) override;
         void paintEmpty(ICanvas& canvas, const Rect& frame) override;
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

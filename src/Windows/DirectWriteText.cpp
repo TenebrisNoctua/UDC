@@ -15,7 +15,7 @@
 #include <tuple>
 #include <vector>
 
-namespace Luwow::Udc::DirectWriteText {
+namespace Noctua::Udc::DirectWriteText {
     using Microsoft::WRL::ComPtr;
 
     // A text's glyph coverage, drawn once and blended at each paint. left and top place it from the text's
@@ -639,4 +639,4 @@ namespace Luwow::Udc::DirectWriteText {
         if (isDirect) return true;
         return BitBlt(dc, bound.left, bound.top, width, height, target->destination.dc, 0, 0, SRCCOPY) != FALSE;
     }
-} // namespace Luwow::Udc::DirectWriteText
+} // namespace Noctua::Udc::DirectWriteText

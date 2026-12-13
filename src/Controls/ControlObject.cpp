@@ -12,7 +12,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     const char* const ItemLineAlignmentNames[] = { "Automatic", "Start", "Center", "End", "Stretch", nullptr };
     static const char* const flexModeNames[] = { "None", "Grow", "Shrink", "Fill", "Custom", nullptr };
     const char* const AutomaticSizeNames[] = { "None", "X", "Y", "XY", nullptr };
@@ -42,6 +42,14 @@ namespace Luwow::Udc {
     void ControlObject::destroy(lua_State* L) {
         if (view) view->destroy(this, L);
         else BaseObject::destroy(L);
+    }
+
+    void ControlObject::releaseReferences(lua_State* L) {
+        for (auto& [event, ref] : handlers) lua_unref(L, ref);
+        handlers.clear();
+        releasePropertySignals(L);
+        if (flexTable != LUA_NOREF) lua_unref(L, flexTable);
+        flexTable = LUA_NOREF;
     }
 
     void ControlObject::invalidate() {
@@ -360,23 +368,23 @@ namespace Luwow::Udc {
     // Position and Size take a UDim2, or a vector of pixels
 
     int ControlObject::Luau::getPosition(lua_State* L, ControlObject& object) {
-        Luwow::UDims::pushUDim2(L, object.position);
+        Noctua::UDims::pushUDim2(L, object.position);
         return 1;
     }
 
     int ControlObject::Luau::setPosition(lua_State* L, ControlObject& object) {
-        object.position = Luwow::UDims::checkUDim2Like(L, 3);
+        object.position = Noctua::UDims::checkUDim2Like(L, 3);
         object.invalidate();
         return 0;
     }
 
     int ControlObject::Luau::getSize(lua_State* L, ControlObject& object) {
-        Luwow::UDims::pushUDim2(L, object.size);
+        Noctua::UDims::pushUDim2(L, object.size);
         return 1;
     }
 
     int ControlObject::Luau::setSize(lua_State* L, ControlObject& object) {
-        object.size = Luwow::UDims::checkUDim2Like(L, 3);
+        object.size = Noctua::UDims::checkUDim2Like(L, 3);
         object.invalidate();
         return 0;
     }
@@ -630,7 +638,7 @@ namespace Luwow::Udc {
 
     int ControlObject::Luau::getAbsoluteFrame(lua_State* L, ControlObject& object) {
         object.view->update();
-        Luwow::Rects::pushRect(L, object.frame());
+        Noctua::Rects::pushRect(L, object.frame());
         return 1;
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

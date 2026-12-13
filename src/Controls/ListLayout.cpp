@@ -7,7 +7,7 @@
 
 // Items flow along the fill direction (the main axis) and, when wrapping, form several lines stacked
 // along the other one (the cross axis). The math works on main/cross values so both directions share it.
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     namespace {
         struct Item {
             ControlObject* control;
@@ -272,7 +272,7 @@ namespace Luwow::Udc {
         readEnum(L, "VerticalFlex", verticalFlex, flexNames);
         readEnum(L, "ItemLineAlignment", itemLineAlignment, ItemLineAlignmentNames);
         if (field(L, "Padding")) {
-            padding = Luwow::UDims::checkUDimLike(L, -1);
+            padding = Noctua::UDims::checkUDimLike(L, -1);
             lua_pop(L, 1);
         }
         readBool(L, "Wraps", wraps);
@@ -301,12 +301,12 @@ namespace Luwow::Udc {
 
     // A UDim, or a number of pixels
     static int getPadding(lua_State* L, ListLayout& object) {
-        Luwow::UDims::pushUDim(L, object.padding);
+        Noctua::UDims::pushUDim(L, object.padding);
         return 1;
     }
 
     static int setPadding(lua_State* L, ListLayout& object) {
-        object.padding = Luwow::UDims::checkUDimLike(L, 3);
+        object.padding = Noctua::UDims::checkUDimLike(L, 3);
         object.invalidate();
         return 0;
     }
@@ -344,4 +344,4 @@ namespace Luwow::Udc {
             { "AbsoluteContentSize", Bind<getAbsoluteContentSize> },
         });
     }
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

@@ -5,9 +5,9 @@
 
 #include <vector>
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // Colors its parent's background along a line.
-    class Gradient : public ControlObject, public Luwow::Objects::ObjectUserdata<Gradient> {
+    class Gradient : public ControlObject, public Noctua::Objects::ObjectUserdata<Gradient> {
     public:
         static constexpr const char* Name = "Gradient";
         // Scripts don't see it as a ControlObject so it isn't drawn
@@ -45,4 +45,4 @@ namespace Luwow::Udc {
         // Luau
         void readDescriptor(lua_State* L) override;
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc

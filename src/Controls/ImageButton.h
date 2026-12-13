@@ -3,11 +3,11 @@
 #include "ObjectUserdata.h"
 #include "ImageObject.h"
 
-namespace Luwow::Udc {
+namespace Noctua::Udc {
     // A button showing an image, firing OnActivated when released over it. While
     // the pointer is over it or pressing it, it shows the hover or pressed image and background color
     // instead, when it has them.
-    class ImageButton : public ImageObject, public Luwow::Objects::ObjectUserdata<ImageButton> {
+    class ImageButton : public ImageObject, public Noctua::Objects::ObjectUserdata<ImageButton> {
     public:
         static constexpr const char* Name = "ImageButton";
         using Super = ImageObject;
@@ -31,4 +31,4 @@ namespace Luwow::Udc {
         // Luau
         void readDescriptor(lua_State* L) override;
     };
-} // namespace Luwow::Udc
+} // namespace Noctua::Udc
