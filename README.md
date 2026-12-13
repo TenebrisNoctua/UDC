@@ -56,7 +56,7 @@ window:Show()
 
 ### Creating a popup
 
-Popups are windows too. One with an `Owner` stays above that window, and a `Modal` one turns the owner's input off while it's shown. `PreventClose` leaves the close button to `OnCloseRequested`, so a script can ask before closing, and `OnClose` fires once a shown window is hidden, by the user or by `Hide`. A hidden window can be shown again.
+Popups are windows too. One with an `Owner` stays above that window, and a `Modal` one turns the owner's input off while it's shown. `PreventClose` leaves the close button to `OnCloseRequested`, so a script can ask before closing, and `OnClose` fires once the close button hides a shown window. `Hide` hides a window without it and it still keeps the program running; the program ends once no window is open.
 
 ```luau
 local dialog = udc.createWindow({
@@ -277,5 +277,5 @@ Every gui object has a `Parent` and `FetchChildren()`. The controls at the top o
 
 ### Destroying
 
-`window:Destroy()` hides the window, then destroys every control in it and the window itself, without firing `OnClose`. A window hidden without `Destroy`, by `Hide` or its close button, keeps its controls until the engine closes, which releases it. `control:Destroy()` comes from BaseObject and the control's children are destroyed first, each destroying its own children, so the whole subtree goes in one chain. Their handlers are released, and every handle to them reports `Destroyed` and errors when used. A handler may destroy its own control, the control is released once the click is over, and the garbage collector frees it once scripts don't hold it either.
+`window:Destroy()` hides the window, then destroys every control in it and the window itself, without firing `OnClose`. A window hidden by `Hide` or its close button keeps its controls until it's destroyed or the engine closes, which releases it. `control:Destroy()` comes from BaseObject and the control's children are destroyed first, each destroying its own children, so the whole subtree goes in one chain. Their handlers are released, and every handle to them reports `Destroyed` and errors when used. A handler may destroy its own control, the control is released once the click is over, and the garbage collector frees it once scripts don't hold it either.
 

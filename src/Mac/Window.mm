@@ -396,12 +396,8 @@ void Window::dispose() {
 void Window::hide() {
     dispatch(^{
         if (closed) return;
-        NSWindow* w = (__bridge NSWindow*)nativeWindow;
-        bool shown = [w isVisible];
         releaseOwner();
-        [w orderOut:nil];
-        setOpen(false);
-        if (shown && onClose) onClose(); // OnClose fires when it was shown
+        [(__bridge NSWindow*)nativeWindow orderOut:nil];
     });
 }
 
@@ -496,7 +492,11 @@ void Window::releaseOwner() {
 
 void Window::closeRequested() {
     if (onCloseRequested) onCloseRequested();
-    if (!preventClose) hide();
+    if (preventClose || closed) return;
+    bool shown = [(__bridge NSWindow*)nativeWindow isVisible];
+    hide();
+    setOpen(false);
+    if (shown && onClose) onClose();
 }
 
 // A shown window can go without being hidden first, such as with its owner

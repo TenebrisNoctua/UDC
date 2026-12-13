@@ -102,11 +102,8 @@ void Window::show() {
 void Window::hide() {
     dispatch([this] {
         if (!hWnd) return;
-        bool shown = IsWindowVisible(hWnd);
         releaseOwner();
         ShowWindow(hWnd, SW_HIDE);
-        setOpen(false);
-        if (shown && onClose) onClose(); // OnClose fires when it was shown
     });
 }
 
@@ -226,7 +223,11 @@ void Window::releaseOwner() {
 
 void Window::closeRequested() {
     if (onCloseRequested) onCloseRequested();
-    if (!preventClose) hide();
+    if (preventClose || !hWnd) return;
+    bool shown = IsWindowVisible(hWnd);
+    hide();
+    setOpen(false);
+    if (shown && onClose) onClose();
 }
 
 // A shown window can go without being hidden first, such as with its owner

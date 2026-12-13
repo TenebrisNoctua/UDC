@@ -18,9 +18,9 @@ class ControlView;
 class IWindow {
 public:
     virtual ~IWindow() = default;
-    // A window is open from when it's made, or shown, until it's hidden. The message loop runs while one is.
+    // A window is open from when it's made, or shown, until its close button hides it. The message loop runs while one is.
     virtual void show() = 0;
-    // What its close button does, unless preventClose is set. It can be shown again.
+    // Hides it to be shown again later
     virtual void hide() = 0;
     // Hides it, then destroys its native window
     virtual void destroy() = 0;
@@ -48,11 +48,10 @@ public:
     virtual void getClientSize(int& width, int& height) const = 0;
     virtual void setClientSize(int width, int height) = 0;
 
-    // Run on the window's thread: when the user asks to close it, before it's hidden unless preventClose
-    // is set, and once a shown window is hidden, or its native window goes, such as with its owner's
+    // Ran when the user requests to close the window
     std::function<void()> onCloseRequested;
     std::function<void()> onClose;
-    // Run on the window's thread when it becomes the active window
+    // Ran when it becomes the active window
     std::function<void()> onFocused;
     bool preventClose = false;
 

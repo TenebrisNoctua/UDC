@@ -73,9 +73,8 @@ export type Window = BaseGuiObject & {
     Show: (self: Window) -> (),
 
     --[=[
-		Hides the window, as its close button does, and fires OnClose if it was shown. It can be shown
-		again, and keeps its controls until it's destroyed or the engine closes. The program ends once no
-		window is shown or waiting to be shown.
+		Hides the window. It keeps its controls, and keeps the program running, until it's
+		shown again or destroyed.
 	]=]
     Hide: (self: Window) -> (),
 
@@ -448,7 +447,7 @@ export type WindowDescriptor = {
     -- Called when the user asks to close the window, such as with its close button. It's hidden
     -- afterwards unless PreventClose is set.
     OnCloseRequested: (() -> ())?,
-    -- Called once the shown window is hidden, by the user or by Hide. Destroy hides it without calling it.
+    -- Called once the user closes the shown window.
     OnClose: (() -> ())?,
     -- Called when the window becomes the active one, such as when it's clicked or shown.
     OnFocused: (() -> ())?
